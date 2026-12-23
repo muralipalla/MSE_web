@@ -39,6 +39,20 @@ jobs:
           cp -r account assets css js licenses python quizzes simulations teaching visualizations _site/
           touch _site/.nojekyll
 
+      - name: Build plain-text sitemap from the published XML
+        working-directory: _site
+        shell: python
+        run: |
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          namespace = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+          entries = ET.parse("sitemap.xml").findall("sm:url/sm:loc", namespace)
+          urls = [entry.text.strip() for entry in entries]
+          if not urls:
+              raise ValueError("sitemap.xml contains no URLs")
+          Path("sitemap.txt").write_text("\n".join(urls) + "\n", encoding="utf-8")
+
       - name: Upload website artifact
         id: upload
         uses: actions/upload-pages-artifact@v4
